@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Crop Recommendation System | Edunet AI Internship</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #e8f5e9 0%, #f1f8e9 50%, #e0f2f1 100%);
+      min-height: 100vh;
+      padding: 30px 16px;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    /* HEADER */
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .header h1 {
+      font-size: 2rem;
+      color: #2e7d32;
+      font-weight: 700;
+    }
+    .header p {
+      color: #555;
+      margin-top: 6px;
+      font-size: 0.95rem;
+    }
+    .badge {
+      display: inline-block;
+      background: #2e7d32;
+      color: white;
+      font-size: 0.75rem;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-top: 8px;
+      letter-spacing: 0.5px;
+    }
+
+    /* CARD */
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      margin-bottom: 24px;
+    }
+    .card h2 {
+      font-size: 1.15rem;
+      color: #333;
+      margin-bottom: 22px;
+      border-left: 4px solid #43a047;
+      padding-left: 12px;
+    }
+
+    /* GRID */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 540px) {
+      .grid { grid-template-columns: 1fr; }
+      .header h1 { font-size: 1.4rem; }
+    }
+
+    /* FORM FIELDS */
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #444;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .field label span {
+      font-weight: 400;
+      color: #888;
+      text-transform: none;
+      font-size: 0.78rem;
+    }
+    .field input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid #ddd;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      color: #333;
+      transition: border 0.2s;
+      background: #fafafa;
+    }
+    .field input:focus {
+      outline: none;
+      border-color: #43a047;
+      background: white;
+    }
+
+    /* BUTTON */
+    .btn {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #2e7d32, #43a047);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 10px;
+      letter-spacing: 0.5px;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+    .btn:hover { opacity: 0.92; transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+
+    /* RESULT BOX */
+    .result {
+      background: linear-gradient(135deg, #e8f5e9, #f1f8e9);
+      border: 2px solid #a5d6a7;
+      border-radius: 16px;
+      padding: 28px;
+      text-align: center;
+      margin-bottom: 24px;
+      animation: fadeIn 0.4s ease;
+    }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+
+    .result .emoji { font-size: 4rem; margin-bottom: 8px; }
+    .result h2 { font-size: 0.9rem; color: #555; text-transform: uppercase; letter-spacing: 1px; }
+    .result .crop-name {
+      font-size: 2.4rem;
+      font-weight: 800;
+      color: #1b5e20;
+      margin: 6px 0;
+    }
+    .result .confidence {
+      display: inline-block;
+      background: #2e7d32;
+      color: white;
+      padding: 5px 18px;
+      border-radius: 20px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin: 8px 0;
+    }
+    .result .tip {
+      margin-top: 14px;
+      padding: 12px 16px;
+      background: white;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      color: #444;
+      border-left: 4px solid #66bb6a;
+    }
+    .result .tip strong { color: #2e7d32; }
+
+    /* ALTERNATIVES */
+    .alt-title {
+      font-size: 0.82rem;
+      color: #777;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-top: 18px;
+      margin-bottom: 10px;
+    }
+    .alt-grid {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .alt-chip {
+      background: white;
+      border: 1.5px solid #a5d6a7;
+      border-radius: 20px;
+      padding: 6px 16px;
+      font-size: 0.85rem;
+      color: #2e7d32;
+      font-weight: 600;
+    }
+    .alt-chip span { color: #888; font-weight: 400; font-size: 0.8rem; }
+
+    /* ERROR */
+    .error-box {
+      background: #fff3f3;
+      border: 1.5px solid #ef9a9a;
+      color: #c62828;
+      padding: 14px 18px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+    }
+
+    /* INFO TABLE */
+    .info-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+      justify-content: center;
+    }
+    .info-chip {
+      background: #f1f8e9;
+      border: 1px solid #c8e6c9;
+      border-radius: 8px;
+      padding: 5px 12px;
+      font-size: 0.8rem;
+      color: #444;
+    }
+    .info-chip strong { color: #2e7d32; }
+
+    /* FOOTER */
+    .footer {
+      text-align: center;
+      color: #999;
+      font-size: 0.78rem;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <h1>🌾 Crop Recommendation System</h1>
+    <p>Enter your soil and weather conditions to get the best crop suggestion</p>
+    <span class="badge">Edunet Foundation | IBM SkillsBuild | AI Internship 2026</span>
+  </div>
+
+  <!-- ERROR -->
+  {% if error %}
+  <div class="error-box">⚠️ {{ error }}</div>
+  {% endif %}
+
+  <!-- RESULT -->
+  {% if prediction %}
+  <div class="result">
+    <div class="emoji">{{ emoji }}</div>
+    <h2>Recommended Crop</h2>
+    <div class="crop-name">{{ prediction }}</div>
+    <div class="confidence">{{ confidence }}% Confidence</div>
+    <div class="tip"><strong>💡 Farming Tip:</strong> {{ tip }}</div>
+
+    <div class="alt-title">Other good options</div>
+    <div class="alt-grid">
+      {% for crop, score in top3[1:] %}
+      <div class="alt-chip">{{ crop.title() }} <span>({{ score }}%)</span></div>
+      {% endfor %}
+    </div>
+
+    <div class="info-row">
+      <div class="info-chip"><strong>N:</strong> {{ N }}</div>
+      <div class="info-chip"><strong>P:</strong> {{ P }}</div>
+      <div class="info-chip"><strong>K:</strong> {{ K }}</div>
+      <div class="info-chip"><strong>Temp:</strong> {{ temperature }}°C</div>
+      <div class="info-chip"><strong>Humidity:</strong> {{ humidity }}%</div>
+      <div class="info-chip"><strong>pH:</strong> {{ ph }}</div>
+      <div class="info-chip"><strong>Rainfall:</strong> {{ rainfall }} mm</div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- FORM -->
+  <div class="card">
+    <h2>Enter Soil & Weather Details</h2>
+    <form action="/predict" method="POST">
+      <div class="grid">
+
+        <div class="field">
+          <label>Nitrogen (N) <span>0 – 140 kg/ha</span></label>
+          <input type="number" name="N" step="0.1" min="0" max="140"
+                 placeholder="e.g. 90"
+                 value="{{ N if N is defined else '' }}" required/>
+        </div>
+
+        <div class="field">
+          <label>Phosphorus (P) <span>5 – 145 kg/ha</span></label>
+          <input type="number" name="P" step="0.1" min="5" max="145"
+                 placeholder="e.g. 42"
+                 value="{{ P if P is defined else '' }}" required/>
+        </div>
+
+        <div class="field">
+          <label>Potassium (K) <span>5 – 205 kg/ha</span></label>
+          <input type="number" name="K" step="0.1" min="5" max="205"
+                 placeholder="e.g. 43"
+                 value="{{ K if K is defined else '' }}" required/>
+        </div>
+
+        <div class="field">
+          <label>Temperature <span>8 – 44 °C</span></label>
+          <input type="number" name="temperature" step="0.1" min="8" max="44"
+                 placeholder="e.g. 28.5"
+                 value="{{ temperature if temperature is defined else '' }}" required/>
+        </div>
+
+        <div class="field">
+          <label>Humidity <span>14 – 100 %</span></label>
+          <input type="number" name="humidity" step="0.1" min="14" max="100"
+                 placeholder="e.g. 82"
+                 value="{{ humidity if humidity is defined else '' }}" required/>
+        </div>
+
+        <div class="field">
+          <label>Soil pH <span>3.5 – 9.5</span></label>
+          <input type="number" name="ph" step="0.01" min="3.5" max="9.5"
+                 placeholder="e.g. 6.5"
+                 value="{{ ph if ph is defined else '' }}" required/>
+        </div>
+
+        <div class="field" style="grid-column: 1 / -1;">
+          <label>Rainfall <span>20 – 300 mm</span></label>
+          <input type="number" name="rainfall" step="0.1" min="20" max="300"
+                 placeholder="e.g. 202.9"
+                 value="{{ rainfall if rainfall is defined else '' }}" required/>
+        </div>
+
+      </div>
+      <button type="submit" class="btn">🌱 Get Crop Recommendation</button>
+    </form>
+  </div>
+
+  <div class="footer">
+    Built by Abhishek Raj &nbsp;|&nbsp; C.V. Raman Global University &nbsp;|&nbsp;
+    Edunet Foundation – AICTE AI Internship May 2026
+  </div>
+
+</div>
+</body>
+</html>
